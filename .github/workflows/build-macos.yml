@@ -32,10 +32,23 @@ jobs:
             --validate-in-process \
             dist-macos/Evolune.vst3
 
-      - name: Package (keeps bundle structure)
+      - name: Package plugin zip
         run: ditto -c -k --keepParent dist-macos/Evolune.vst3 Evolune-macOS-vst3.zip
+
+      - name: Build installer (.pkg)
+        run: |
+          mkdir -p pkgroot/Library/Audio/Plug-Ins/VST3
+          ditto dist-macos/Evolune.vst3 pkgroot/Library/Audio/Plug-Ins/VST3/Evolune.vst3
+          pkgbuild --root pkgroot \
+            --identifier com.evolune.vst3 \
+            --version 1.0.0 \
+            --install-location / \
+            Evolune-Installer.pkg
+          ditto -c -k Evolune-Installer.pkg Evolune-Installer.zip
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Evolune-macOS-vst3
-          path: Evolune-macOS-vst3.zip
+          name: Evolune-macOS
+          path: |
+            Evolune-macOS-vst3.zip
+            Evolune-Installer.zip
