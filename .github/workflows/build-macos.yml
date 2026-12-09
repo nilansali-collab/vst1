@@ -15,6 +15,7 @@ jobs:
 
       - name: Build (universal arm64 + x86_64)
         run: |
+          sed -i '' 's/\r$//' build-macos.sh
           chmod +x build-macos.sh
           ./build-macos.sh
 
