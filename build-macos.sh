@@ -24,7 +24,7 @@ cmake -S . -B "$build_dir" \
     -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
 cmake --build "$build_dir" --config Release --target Evolune_VST3 --parallel
 
-plugin="$build_dir/Evolune_artefacts/Release/VST3/Evolune.vst3"
+plugin="$build_dir/Evolune_artefacts/VST3/Evolune.vst3"
 if [[ ! -d "$plugin" ]]; then
     echo "Build completed but the expected VST3 bundle was not found: $plugin" >&2
     exit 1
