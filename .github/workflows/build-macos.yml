@@ -1,0 +1,40 @@
+name: Build macOS VST3
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build (universal arm64 + x86_64)
+        run: |
+          chmod +x build-macos.sh
+          ./build-macos.sh
+
+      - name: Check architectures
+        run: |
+          lipo -info dist-macos/Evolune.vst3/Contents/MacOS/Evolune
+
+      - name: Validate with pluginval
+        run: |
+          curl -L https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip -o pv.zip
+          unzip -q pv.zip
+          ./pluginval.app/Contents/MacOS/pluginval \
+            --strictness-level 5 \
+            --validate-in-process \
+            dist-macos/Evolune.vst3
+
+      - name: Package (keeps bundle structure)
+        run: ditto -c -k --keepParent dist-macos/Evolune.vst3 Evolune-macOS-vst3.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Evolune-macOS-vst3
+          path: Evolune-macOS-vst3.zip
